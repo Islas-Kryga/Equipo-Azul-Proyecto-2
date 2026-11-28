@@ -128,15 +128,15 @@ class BoardFactoryTests(unittest.TestCase):
             )
 
     def test_factory_uses_default_strategy_and_explicit_overrides_it(self) -> None:
-    default = RecordingStrategy({(0, 0)})
-    override = RecordingStrategy({(1, 1)})
-    factory = MinesweeperGameFactory(default_strategy=default)
+        default = RecordingStrategy({(0, 0)})
+        override = RecordingStrategy({(1, 1)})
+        factory = MinesweeperGameFactory(default_strategy=default)
 
-    factory.create_from_config(BoardConfig(3, 3, 1))
-    self.assertEqual((len(default.calls), len(override.calls)), (1, 0))
+        factory.create_from_config(BoardConfig(3, 3, 1))
+        self.assertEqual((len(default.calls), len(override.calls)), (1, 0))
 
-    factory.create_from_config(BoardConfig(3, 3, 1), strategy=override)
-    self.assertEqual((len(default.calls), len(override.calls)), (1, 1))
+        factory.create_from_config(BoardConfig(3, 3, 1), strategy=override)
+        self.assertEqual((len(default.calls), len(override.calls)), (1, 1))
 
     def test_factory_returns_independent_games(self) -> None:
         factory = MinesweeperGameFactory(FixedMinePlacementStrategy([(0, 0)]))
