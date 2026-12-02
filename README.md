@@ -59,9 +59,21 @@ depender de una ventana concreta.
 
 ## Ejecución
 
-El motor y sus pruebas ya están en desarrollo. El punto de entrada de la
-interfaz gráfica se agregará cuando se integre el trabajo de vista y
-controlador; entonces se documentará aquí el comando para iniciar el juego.
+Para iniciar el juego, primero se debe acceder a la carpeta raíz del repositorio. Después, ejecutar el siguiente comando:
+
+```bash
+PYTHONPATH=src python3 -m buscaminas.view.game_window
+```
+
+Al ejecutar el comando se abrirá la interfaz gráfica del Buscaminas, desde la cual se podrá seleccionar la dificultad, iniciar una nueva partida, descubrir casillas y colocar o quitar banderas.
+
+El juego cuenta con tres niveles de dificultad:
+
+| Nivel | Tablero | Minas |
+|---|---:|---:|
+| Fácil | 9 × 9 | 10 |
+| Medio | 16 × 16 | 40 |
+| Difícil | 16 × 30 | 99 |
 
 ## Preparación y pruebas
 
