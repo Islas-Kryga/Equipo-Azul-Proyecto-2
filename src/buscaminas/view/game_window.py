@@ -5,6 +5,8 @@ from buscaminas.model import CellState, GameStatus, Difficulty
 
 from buscaminas.controller import GameController
 
+from pathlib import Path
+
 class GameWindow:
     """Ventana principal del juego Buscaminas."""
 
@@ -21,13 +23,154 @@ class GameWindow:
         # Inicializar el controlador
         self.controller = GameController(self, self.root)
         self.controller.start()
+        self.root.update_idletasks()
+        self.root.geometry("")
 
     def _create_widgets(self):
         """Crea los elementos principales de la ventana."""
 
-        # Panel superior
-        self.header = ttk.Frame(self.root, padding=10)
-        self.header.pack(fill="x")
+                # Encabezado principal
+        self.title_frame = tk.Frame(
+            self.root,
+            bg="#D9D9D9",
+            pady=18
+        )
+        self.title_frame.pack(fill="x")
+
+        # Cargar imágenes decorativas
+        assets_path = Path(__file__).resolve().parents[1] / "assets"
+
+        bomb_source = tk.PhotoImage(
+            file=str(assets_path / "bomb_title.png")
+        )
+
+        flag_source = tk.PhotoImage(
+            file=str(assets_path / "flag_title.png")
+        )
+
+        self.title_bomb_icon = bomb_source
+        self.title_flag_icon = flag_source
+
+        # Distribución del encabezado
+        self.title_frame.columnconfigure(0, weight=1)
+        self.title_frame.columnconfigure(1, weight=2)
+        self.title_frame.columnconfigure(2, weight=1)
+
+        # Decoración izquierda
+        left_decoration = tk.Frame(
+            self.title_frame,
+            bg="#D9D9D9"
+        )
+        left_decoration.grid(row=0, column=0)
+
+        for icon in (
+            self.title_bomb_icon,
+            self.title_flag_icon,
+        ):
+            tk.Label(
+                left_decoration,
+                image=icon,
+                bg="#D9D9D9"
+            ).pack(side="left", padx=4)
+
+        # Título centrado
+        tk.Label(
+            self.title_frame,
+            text="BUSCAMINAS",
+            font=("Orbitron", 30, "bold"),
+            fg="#344f60",
+            bg="#D9D9D9"
+        ).grid(row=0, column=1)
+
+        # Decoración derecha
+        right_decoration = tk.Frame(
+            self.title_frame,
+            bg="#D9D9D9"
+        )
+        right_decoration.grid(row=0, column=2)
+
+        for icon in (
+            self.title_bomb_icon,
+            self.title_flag_icon,
+        ):
+            tk.Label(
+                right_decoration,
+                image=icon,
+                bg="#D9D9D9"
+            ).pack(side="left", padx=4)
+
+        # Panel superior de controles
+        self.header = tk.Frame(
+            self.root,
+            bg="#D9D9D9",
+            padx=8,
+            pady=8,
+            highlightbackground="#526D82",
+            highlightthickness=2
+        )
+        self.header.pack(fill="x", padx=15, pady=8)
+
+        # Estilos personalizados
+        style = ttk.Style(self.root)
+        style.theme_use("clam")
+
+        style.configure(
+            "Modern.TCombobox",
+            font=("Segoe UI", 10, "bold"),
+            padding=6,
+            foreground="#FFFFFF",
+            fieldbackground="#526D82",
+            background="#526D82",
+            arrowcolor="#FFFFFF",
+            bordercolor="#405968",
+            relief="solid",
+            borderwidth=1
+        )
+
+        style.map(
+            "Modern.TCombobox",
+            fieldbackground=[
+                ("readonly", "#526D82")
+            ],
+            foreground=[
+                ("readonly", "#FFFFFF")
+            ],
+            selectbackground=[
+                ("readonly", "#526D82")
+            ],
+            selectforeground=[
+                ("readonly", "#FFFFFF")
+            ]
+        )
+
+        style.configure(
+            "Primary.TButton",
+            font=("Segoe UI", 10, "bold"),
+            padding=(14, 8),
+            foreground="#FFFFFF",
+            background="#526D82",
+            bordercolor="#405968",
+            lightcolor="#718B9E",
+            darkcolor="#405968",
+            borderwidth=2,
+            relief="raised"
+        )
+
+        style.map(
+            "Primary.TButton",
+            background=[
+                ("pressed", "#405968"),
+                ("active", "#647F91")
+            ],
+            relief=[
+                ("pressed", "sunken"),
+                ("!pressed", "raised")
+            ]
+        )
+
+        # Distribución horizontal
+        for column in range(4):
+            self.header.columnconfigure(column, weight=1)
 
         # Selector de dificultad
         self.difficulty = tk.StringVar(value="Fácil")
@@ -37,41 +180,100 @@ class GameWindow:
             textvariable=self.difficulty,
             values=["Fácil", "Medio", "Difícil"],
             state="readonly",
-            width=12
+            width=12,
+            font=("Segoe UI", 10, "bold"),
+            style="Modern.TCombobox"
         )
-        self.difficulty_selector.pack(side="left", padx=5)
+        self.difficulty_selector.grid(
+            row=0, column=0, sticky="w", padx=5
+        )
         self.difficulty_selector.bind(
             "<<ComboboxSelected>>",
             lambda event: self.start_new_game()
         )
 
+        # Cargar iconos
+        assets_path = Path(__file__).resolve().parents[1] / "assets"
+
+        self.timer_icon = tk.PhotoImage(
+            file=str(assets_path / "timer_icon.png")
+        )
+
+        self.flag_icon = tk.PhotoImage(
+            file=str(assets_path / "flag_icon.png")
+        )
+
+        # Temporizador
+        timer_frame = tk.Frame(
+            self.header,
+            bg="#E8EDF1",
+            padx=8,
+            pady=5,
+            highlightbackground="#526D82",
+            highlightthickness=1
+        )
+        timer_frame.grid(row=0, column=1)
+
+        tk.Label(
+            timer_frame,
+            image=self.timer_icon,
+            bg="#E8EDF1"
+        ).pack(side="left", padx=3)
+
+        self.timer_label = tk.Label(
+            timer_frame,
+            text="000",
+            font=("Arial", 11, "bold"),
+            fg="#263746",
+            bg="#E8EDF1"
+        )
+        self.timer_label.pack(side="left", padx=3)
+
+        # Contador de minas
+        mine_frame = tk.Frame(
+            self.header,
+            bg="#E8EDF1",
+            padx=8,
+            pady=5,
+            highlightbackground="#526D82",
+            highlightthickness=1
+        )
+        mine_frame.grid(row=0, column=2)
+
+        tk.Label(
+            mine_frame,
+            image=self.flag_icon,
+            bg="#E8EDF1"
+        ).pack(side="left", padx=3)
+
+        self.mine_counter = tk.Label(
+            mine_frame,
+            text="010",
+            font=("Arial", 11, "bold"),
+            fg="#263746",
+            bg="#E8EDF1"
+        )
+        self.mine_counter.pack(side="left", padx=3)
+
         # Botón de nueva partida
         self.new_game_button = ttk.Button(
             self.header,
             text="Nueva partida",
-            command=self.start_new_game
+            command=self.start_new_game,
+            style="Primary.TButton"
         )
-        self.new_game_button.pack(side="left", padx=5)
-
-        # Contador de minas
-        self.mine_counter = ttk.Label(
-            self.header,
-            text="Minas: 010"
+        self.new_game_button.grid(
+            row=0, column=3, sticky="e", padx=5
         )
-        self.mine_counter.pack(side="right", padx=10)
-
-        # Temporizador
-        self.timer_label = ttk.Label(
-            self.header,
-            text="Tiempo: 000"
-        )
-        self.timer_label.pack(side="right", padx=10)
 
         # Área del tablero
-        self.board_frame = ttk.Frame(
+        self.board_frame = tk.Frame(
             self.root,
-            padding=10,
-            relief="sunken"
+            bg="#526D82",
+            padx=4,
+            pady=4,
+            highlightbackground="#405968",
+            highlightthickness=1
         )
         self.board_frame.pack(padx=10, pady=10)
 
@@ -96,34 +298,49 @@ class GameWindow:
 
         self.cells = []
 
+        cell_size = 22
+        spacing = 1
+
+        self.board_frame.configure(
+            width=columns * (cell_size + spacing) - spacing + 10,
+            height=rows * (cell_size + spacing) - spacing + 10
+        )
+
+        self.board_frame.pack_propagate(False)
+
         for row in range(rows):
             current_row = []
 
             for column in range(columns):
+
                 cell = tk.Button(
                     self.board_frame,
                     text="",
-                    width=2,
-                    height=1,
+                    width=0,
+                    height=0,
+                    padx=0,
+                    pady=0,
+                    bd=1,
+                    highlightthickness=0,
                     relief="raised",
                     font=("Arial", 10, "bold"),
                     bg="#C0C0C0",
-                    activebackground="#D0D0D0",
+                    activebackground="#E0E0E0",
                     command=lambda r=row, c=column:
-         self.controller.on_left_click(r, c)
+                        self.controller.on_left_click(r, c)
+                )
+
+                cell.place(
+                    x=column * (cell_size + spacing),
+                    y=row * (cell_size + spacing),
+                    width=cell_size,
+                    height=cell_size
                 )
 
                 cell.bind(
                     "<Button-3>",
                     lambda event, r=row, c=column:
-         self.controller.on_right_click(r, c)
-                )
-
-                cell.grid(
-                    row=row,
-                    column=column,
-                    padx=1,
-                    pady=1
+                        self.controller.on_right_click(r, c)
                 )
 
                 current_row.append(cell)
@@ -151,7 +368,7 @@ class GameWindow:
         if state == "covered":
             cell.config(
                 text="",
-                bg="#C0C0C0",
+                bg="#D0D0D0",
                 fg="black",
                 relief="raised"
             )
@@ -189,15 +406,16 @@ class GameWindow:
 
                 cell.config(
                     text=str(adjacent_mines),
-                    bg="#E0E0E0",
+                    bg="#F0F0F0",
                     fg=number_colors.get(adjacent_mines, "black"),
-                    relief="sunken"
+                    relief="sunken",
+                    font=("Arial", 10, "bold")
                 )
 
             else:
                 cell.config(
                     text="",
-                    bg="#E0E0E0",
+                    bg="#F0F0F0",
                     fg="black",
                     relief="sunken"
                 )
@@ -206,15 +424,16 @@ class GameWindow:
         """Actualiza el contador de minas mostrado en pantalla."""
 
         self.mine_counter.config(
-            text=f"Minas: {remaining_mines}"
-        )
+            text=str(remaining_mines)
+    )
+
 
     def update_timer(self, elapsed_seconds):
         """Actualiza el tiempo transcurrido de la partida."""
 
         self.timer_label.config(
-            text=f"Tiempo: {elapsed_seconds:03d}"
-        )
+        text=f"{elapsed_seconds:03d}"
+    )
 
     # Métodos requeridos por el controlador
 
@@ -321,7 +540,7 @@ class GameWindow:
         dialog.update_idletasks()
         self.root.update_idletasks()
 
-        width = dialog.winfo_reqwidth()
+        width = max(dialog.winfo_reqwidth(), 360)
         height = dialog.winfo_reqheight()
 
         x = self.root.winfo_rootx() + (
