@@ -141,9 +141,15 @@ python -m pytest -q
 
 En la validación del 5 de diciembre de 2026, la suite terminó con **45 pruebas
 aprobadas y 11 subtests aprobados**. La compilación de `src` y `tests` también
-terminó correctamente. Se verificó el arranque de la ventana; las pruebas
-automatizadas actuales no simulan visualmente todos los clics ni sustituyen una
-partida manual en las tres dificultades.
+terminó correctamente. También se hizo una prueba de integración de la ventana
+Tkinter enviando eventos al selector de dificultad y a los botones: se
+comprobaron los tres tamaños y contadores, colocar una bandera con clic derecho,
+el inicio del temporizador, una derrota con mina visible, una nueva partida y
+una victoria; en ambos resultados se comprobó que el temporizador se detuviera
+y apareciera el diálogo correspondiente. Para hacer reproducibles los resultados
+se usó una fábrica de prueba con minas fijas en los flujos de victoria y derrota.
+Esta fue una simulación automatizada de eventos de la GUI, no una prueba manual
+con clics físicos ni una evaluación visual en distintos tamaños de pantalla.
 
 ## 6. Organización del equipo
 
