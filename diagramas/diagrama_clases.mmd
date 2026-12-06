@@ -1,0 +1,164 @@
+classDiagram
+direction LR
+
+class GameWindow {
+  <<View>>
+  +start_new_game()
+  +create_board(rows, columns)
+  +render(snapshot)
+  +update_timer(seconds)
+  +update_flags_remaining(remaining)
+  +show_game_over(status)
+  +reset()
+  +run()
+}
+
+class GameController {
+  <<Controller>>
+  -_view: GameWindow
+  -_factory: MinesweeperGameFactory
+  -_game: MinesweeperGame
+  -_timer: GameTimer
+  +start()
+  +on_left_click(row, column)
+  +on_right_click(row, column)
+  +on_new_game(difficulty)
+  -_on_game_change(snapshot)
+  -_remaining_flags(snapshot)
+}
+
+class GameTimer {
+  <<Controller>>
+  -_root
+  -_on_tick
+  +start()
+  +stop()
+  +reset()
+}
+
+class MinesweeperGameFactory {
+  <<Model / Factory>>
+  -_default_strategy: MinePlacementStrategy
+  +create_from_difficulty(difficulty, strategy) MinesweeperGame
+  +create_from_config(config, strategy) MinesweeperGame
+}
+
+class BoardConfig {
+  <<Model>>
+  +rows: int
+  +columns: int
+  +mine_count: int
+  +total_cells: int
+}
+
+class MinePlacementStrategy {
+  <<Model / Strategy>>
+  +place_mines(rows, columns, mine_count) set~Position~
+}
+
+class RandomMinePlacementStrategy {
+  <<Model>>
+  -_rng: random.Random
+  +place_mines(rows, columns, mine_count) set~Position~
+}
+
+class FixedMinePlacementStrategy {
+  <<Model>>
+  -_positions: Position[]
+  +place_mines(rows, columns, mine_count) set~Position~
+}
+
+class MinesweeperGame {
+  <<Model>>
+  -_rows: int
+  -_columns: int
+  -_status: GameStatus
+  -_cells: _Cell[][]
+  -_observers: GameObserver[]
+  +reveal(row, column) MoveResult
+  +toggle_flag(row, column) MoveResult
+  +snapshot() GameSnapshot
+  +subscribe(observer) Callable
+}
+
+class _Cell {
+  <<internal Model>>
+  +is_mine: bool
+  +adjacent_mines: int
+  +state: CellState
+}
+
+class GameSnapshot {
+  <<immutable data>>
+  +rows: int
+  +columns: int
+  +status: GameStatus
+  +cells: CellSnapshot[][]
+}
+
+class CellSnapshot {
+  <<immutable data>>
+  +state: CellState
+  +adjacent_mines: int | None
+  +is_mine: bool | None
+}
+
+class MoveResult {
+  <<immutable data>>
+  +changed: bool
+  +status: GameStatus
+  +newly_revealed: tuple~Position~
+  +first_reveal: bool
+}
+
+class Difficulty {
+  <<enumeration>>
+  EASY
+  MEDIUM
+  HARD
+}
+
+class GameStatus {
+  <<enumeration>>
+  READY
+  IN_PROGRESS
+  WON
+  LOST
+}
+
+class CellState {
+  <<enumeration>>
+  COVERED
+  REVEALED
+  FLAGGED
+}
+
+class GameObserver {
+  <<callback type alias>>
+  +__call__(snapshot: GameSnapshot): None
+}
+
+GameWindow --> GameController : envía eventos y representa estado
+GameController --> GameWindow : actualiza la vista
+GameController *-- GameTimer : controla
+GameController --> MinesweeperGameFactory : solicita partida
+GameController ..> MinesweeperGame : juega y se suscribe
+MinesweeperGameFactory ..> MinesweeperGame : crea
+MinesweeperGameFactory o-- MinePlacementStrategy : usa estrategia
+MinesweeperGameFactory ..> BoardConfig : recibe
+MinesweeperGameFactory ..> Difficulty : recibe
+MinePlacementStrategy <|.. RandomMinePlacementStrategy
+MinePlacementStrategy <|.. FixedMinePlacementStrategy
+MinesweeperGame *-- _Cell : mantiene casillas
+MinesweeperGame ..> GameSnapshot : publica
+MinesweeperGame ..> MoveResult : devuelve
+MinesweeperGame --> GameObserver : notifica callbacks
+GameController ..> GameObserver : _on_game_change
+GameSnapshot *-- CellSnapshot : contiene
+GameSnapshot --> GameStatus
+CellSnapshot --> CellState
+_Cell --> CellState
+Difficulty --> BoardConfig : DIFFICULTY_CONFIGS
+
+note for MinesweeperGame "Observer se implementa con callbacks: subscribe(observer) registra al controlador y notifica snapshots; no existe una clase Observer separada."
+note for MinesweeperGameFactory "DIFFICULTY_CONFIGS define Fácil 9x9/10, Medio 16x16/40 y Difícil 16x30/99."

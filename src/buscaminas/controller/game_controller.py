@@ -33,7 +33,9 @@ class GameController:
     def on_right_click(self, row, column):
         if not self._game_active():
             return
-        self._game.toggle_flag(row, column)
+        result = self._game.toggle_flag(row, column)
+        if result.changed:
+            self._timer.start()
 
     def on_new_game(self, difficulty):
         self._new_game(difficulty)

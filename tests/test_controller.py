@@ -93,13 +93,13 @@ def test_left_click_reveals_and_starts_timer():
     assert len(root.scheduled) == 1
 
 
-def test_right_click_places_flag_without_starting_timer():
+def test_right_click_places_flag_and_starts_timer():
     controller, view, root, factory = make_controller()
     controller.start()
     controller.on_right_click(1, 1)
     assert view.last_flags == 9
     assert factory.created_games[0].status is GameStatus.READY
-    assert root.scheduled == []
+    assert len(root.scheduled) == 1
 
 
 def test_left_click_on_mine_loses_and_stops_timer():

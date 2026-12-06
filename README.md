@@ -27,14 +27,14 @@ ver la expansión automática de las casillas vacías y consultar el temporizado
 La partida termina al descubrir una mina o al revelar todas las casillas sin
 mina.
 
-## Estructura prevista
+## Estructura
 
 El código se organiza separando el motor de las capas de interfaz:
 
 ```text
 .
-├── diagramas/  # Diagrama de clases y otros diagramas del diseño
-├── reportes/   # Reporte técnico y reporte de uso de modelo de lenguaje
+├── diagramas/  # Fuente Mermaid, PNG y PDF del diagrama MVC
+├── reportes/   # Reportes técnico y de uso de modelos de lenguaje
 ├── src/
 │   └── buscaminas/
 │       ├── model/       # Estado del tablero y reglas independientes de Tkinter
@@ -42,6 +42,8 @@ El código se organiza separando el motor de las capas de interfaz:
 │       └── controller/  # Eventos y comunicación entre modelo y vista
 ├── tests/      # Pruebas unitarias del motor
 ├── .gitignore
+├── pytest.ini
+├── requirements-dev.txt
 ├── Proyecto2_MyP20271.pdf
 └── README.md
 ```
@@ -59,7 +61,16 @@ depender de una ventana concreta.
 
 ## Ejecución
 
-Para iniciar el juego, primero se debe acceder a la carpeta raíz del repositorio. Después, ejecutar el siguiente comando:
+Desde la raíz del repositorio, inicia el juego con uno de estos comandos:
+
+**Windows PowerShell:**
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m buscaminas.view.game_window
+```
+
+**Linux/macOS:**
 
 ```bash
 PYTHONPATH=src python3 -m buscaminas.view.game_window
@@ -83,13 +94,14 @@ Se necesita Python 3. Para instalar las dependencias de desarrollo:
 python -m pip install -r requirements-dev.txt
 ```
 
-Para ejecutar las pruebas del motor desde la raíz del repositorio:
+Para ejecutar las pruebas desde la raíz del repositorio:
 
 ```bash
 python -m pytest -q
 ```
 
-Las pruebas del motor no necesitan abrir la interfaz gráfica.
+La configuración de `pytest.ini` permite ejecutar las pruebas sin establecer
+manualmente `PYTHONPATH`. Las pruebas no necesitan abrir la interfaz gráfica.
 
 ## Motor del juego
 
@@ -106,8 +118,9 @@ en pruebas. Su API principal es:
   de cambios; devuelve una función para cancelar la suscripción.
 
 `MoveResult` informa si la acción cambió el tablero, qué casillas se
-descubrieron y si fue la primera jugada. Esto permite que el controlador inicie
-el temporizador al primer descubrimiento y lo detenga al finalizar la partida.
+descubrieron y si fue el primer descubrimiento. El controlador inicia el
+temporizador con la primera acción válida (descubrir o colocar/quitar una
+bandera) y lo detiene al finalizar la partida.
 
 ## Integrantes
 
@@ -121,13 +134,12 @@ el temporizador al primer descubrimiento y lo detenga al finalizar la partida.
 - Código fuente del juego.
 - Pruebas unitarias del motor.
 - README con instrucciones para instalar, ejecutar y probar.
-- [Reporte técnico](reportes/reporte_tecnico.md), que incluirá los patrones
-  seleccionados y el diagrama de clases MVC.
+- [Reporte técnico](reportes/reporte_tecnico.md), con los patrones seleccionados
+  y el diagrama de clases MVC.
 - [Reporte de uso de modelo de lenguaje](reportes/reporte_lm.md).
+- Diagrama de clases: [Mermaid](diagramas/diagrama_clases.mmd),
+  [PNG](diagramas/diagrama_clases.png) y [PDF](diagramas/diagrama_clases.pdf).
 - [Consigna del proyecto](Proyecto2_MyP20271.pdf).
-
-Los reportes y diagramas se agregarán a sus carpetas conforme avance el
-proyecto.
 
 ## Cómo colaborar
 
